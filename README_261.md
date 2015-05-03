@@ -758,4 +758,4 @@ Windows マシンであれば，仮想プリンタ *Microsoft XPS Document Write
 ||alyssum||???||
 
 # おわりに
-本文書の最新版は http://code.google.com/p/kobohack-j/wiki/README_261 で公開されているので，近況についてはこちらを参照されたい．
+本文書の最新版は https://github.com/yochy4671/kobohack-j/wiki/README_261 で公開されているので，近況についてはこちらを参照されたい．
