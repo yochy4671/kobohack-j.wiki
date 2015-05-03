@@ -1,8 +1,4 @@
-= 目次 =
-
-<wiki:toc max_depth="2" />
-
-= 配布物について =
+# 配布物について
 現状の配布物には，以下のものが含まれている．
  * u-boot_hack.bin / u-boot_hack_mark4.bin
  * !KoboRoot.tgz
@@ -47,8 +43,8 @@
    * http://www.busybox.net/
  * README.wiki (本ファイル)
 
-= 差分の簡単な説明 =
-== u-boot_hack.bin / u-boot_hack_mark4.bin ==
+# 差分の簡単な説明
+## u-boot_hack.bin / u-boot_hack_mark4.bin
 この u-boot_hack.bin を内蔵 SD に書き込むことで，外部 SD 起動の条件が変更され容易に実現可能になる．
 ||旧条件||外部 SD スロットにカードが装着されいる && ホームキーが押されている && 電源スイッチがスライドされたままである．||
 ||新条件||外部 SD スロットにカードが装着されいる．||
@@ -83,7 +79,7 @@ MMC read: dev # 1, block # 1023, count 1 partition # 0 ...
 
 新たに調達した touch は i.MX508 だったが，こいつだと外部 SD 起動できた(当然 microSDHC は同じモノを使用)．なんじゃこりゃ? 純粋な個体差ってことか?
 
-== jpeg-turbo-1.4.0 (!KoboRoot.tgz) ==
+## jpeg-turbo-1.4.0 (!KoboRoot.tgz)
 http://libjpeg-turbo.virtualgl.org/ で配布されているものを
 {{{
 -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -O3
@@ -94,7 +90,7 @@ http://libjpeg-turbo.virtualgl.org/ で配布されているものを
 
 1.4.0 から jchuff.c で __builtin_clz() を使うようになったため，ルックアップテーブルを使わなくなった．bss 領域が減ってウマー．x86 系ではテーブル参照の方が高速だそうで，ARM 系しか使わないのだそうだ．
 
-=== 性能評価結果 ===
+### 性能評価結果
 使用データには http://ja.wikipedia.org/wiki/レナ_(画像データ) に貼ってある l_hires.jpg(1084 x 2318, 24bpp) を使用し，伸長処理には djpeg を
 {{{
 #!/bin/sh
@@ -142,7 +138,7 @@ sys     0m 2.76s
  166095	   1348	  65544	 232987	  38e1b	libjpeg.so.62.1.0 (clang + llvm 版)
 }}}
 
-== zlib-1.2.8 (!KoboRoot.tgz) ==
+## zlib-1.2.8 (!KoboRoot.tgz)
 ベースにするバージョンを 1.2.8 に変更した以外に，以下の改良を加えている．
  * adler32 の neon 実装を g2cd プロジェクト http://sourceforge.net/projects/g2cd/ から拝借した
  * inffast の neon 実装を https://bugzilla.mozilla.org/show_bug.cgi?id=462796 から拝借した
@@ -157,10 +153,10 @@ sys     0m 2.76s
 
 `__builtin_bswap32()` の簡単な解説については後述する(unrarsrc の方がわかりやすいコードを出してきたから)．が，圧縮側にしか有効じゃないっぽいから意味ないかも．
 
-=== 性能評価結果 ===
+### 性能評価結果
 気が向いたらやる．
 
-== dosfstools-3.0.27 (!KoboRoot.tgz) ==
+## dosfstools-3.0.27 (!KoboRoot.tgz)
 ベースにするバージョンを 3.0.27 に変更し，
 {{{
 -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize -O3
@@ -190,7 +186,7 @@ dosfstools-3.0.26 で「頻繁な電源断によって生成された "odd" フ�
   * ファイルアクセスができず，削除もできない
 ファイルが，それにあたるらしい．「修復」といっても，正常な状態に戻るわけじゃないだろう．
 
-== freetype-2.5.5 (!KoboRoot.tgz) ==
+## freetype-2.5.5 (!KoboRoot.tgz)
 ベースにするバージョンを 2.5.5 に変更した以外に，以下の改良を加えている．
  * FT_CONFIG_OPTION_SUBPIXEL_RENDERING の有効化
 以上改良を加えた上で，
@@ -220,7 +216,7 @@ dosfstools-3.0.26 で「頻繁な電源断によって生成された "odd" フ�
 
 2.5.4 で CVE-2014-2240 が修正された．
 
-=== 性能評価結果 ===
+### 性能評価結果
 ft2demos に含まれている ftbench で性能評価ができることがわかったので試しにやってみた．
 
 標準 (libfreetype.so.6.6.2, kobo-update-3.5.0 版)
@@ -237,7 +233,7 @@ Load                      : 58.648 us/op
 
 初期の頃(いつだったっけ?)に比べて標準配布のライブラリが 2 倍近く速くなっているので，こちらも置き換えの意味が無くなってきた．
 
-== unrarsrc-5.2.3 (!KoboRoot.tgz) ==
+## unrarsrc-5.2.3 (!KoboRoot.tgz)
 ベースにするバージョンを 5.20(release) に変更した以外に，以下の改良を加えている．
  * shar256.cpp をコンパイラの最適化がききやすいように代入文をループ実行に書き換え
 以上改良を加えた上で，
@@ -248,7 +244,7 @@ Load                      : 58.648 us/op
 
 5.10 からはエンディアン変換の実装を builtin 関数に置き換えてもらった．
 
-== libpng-1.6.16 (!KoboRoot.tgz) ==
+## libpng-1.6.16 (!KoboRoot.tgz)
 ベースにするバージョンを 1.6.16 に変更し，さらに
   * png.h にあるエンディアン変換のマクロを gcc の builtin 関数に置き換え
 以上改良を加えた上で，
@@ -275,7 +271,7 @@ Ubuntu のバージョンを上げたら clang + llvm の具合が悪くなっ�
 
 1.6.15 でメモリの不正アクセスに関する脆弱性が修正されているとのこと．
 
-== expat-2.1.0 (!KoboRoot.tgz) ==
+## expat-2.1.0 (!KoboRoot.tgz)
 ベースにするバージョンを 2.1.0 に変更し，
 {{{
 -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
@@ -286,7 +282,7 @@ Ubuntu のバージョンを上げたら clang + llvm の具合が悪くなっ�
 
 でも，どこからも参照されていないような感じがしてならない．
 
-== sqlite-3.8.7.4 (!KoboRoot.tgz) ==
+## sqlite-3.8.7.4 (!KoboRoot.tgz)
 ベースにするバージョンを 3.8.7.4 に変更(qt-5.2.1 に入っている sqlite は 3.7.17)した以外に，以下の改良を加えている．
  * sqlite3Get4byte()，sqlite3Put4byte()，BYTESWAP32() の実装を gcc の組み込み関数 `__builtin_bswap32()` に置き換え
 以上改良を加えた上で，
@@ -305,7 +301,7 @@ SQLITE_THREADSAFE SQLITE_ENABLE_FTS3 SQLITE_ENABLE_RTREE SQLITE_OMIT_LOAD_EXTENS
 
 3.8.7 から worker thread を生成できるようになったので試しに使ってみたが，効果を体感できなかった．う～む....
 
-== qt-5.2.1 (!KoboRoot.tgz) ==
+## qt-5.2.1 (!KoboRoot.tgz)
 ベースにするバージョンは 5.2.1 のまま，今後あるかもしれない sqlite の更新を容易にするために `-system-sqlite` を付与してコンフィグレーションし
 {{{
 -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
@@ -314,7 +310,7 @@ SQLITE_THREADSAFE SQLITE_ENABLE_FTS3 SQLITE_ENABLE_RTREE SQLITE_OMIT_LOAD_EXTENS
 
 今回は sqldriver プラグイン部分だけを収めている，あしからず．
 
-== libxml2-2.9.2 (!KoboRoot.tgz) ==
+## libxml2-2.9.2 (!KoboRoot.tgz)
 ベースにするバージョンを 2.9.2 に変更し，
 {{{
 -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
@@ -323,7 +319,7 @@ SQLITE_THREADSAFE SQLITE_ENABLE_FTS3 SQLITE_ENABLE_RTREE SQLITE_OMIT_LOAD_EXTENS
 
 2.9.2 で CVE-2014-3660 と CVE-2014-0191 が修正された．
 
-== dropbear-2014.66 (!KoboRoot_hack.tgz) ==
+## dropbear-2014.66 (!KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ひょんなことから Eclipse RSE を使う機会に恵まれたのだが，結構面白かったので kobo でも使えるようにするために用意してみた．内容的には以下の改良を加えている．
@@ -355,7 +351,7 @@ dropbear-2013.62 以降では，楕円曲線暗号のサポートとホスト鍵
 
 さらに後述の openssh(に含まれる sftp-server) と組み合わせることで Eclipse RSE のだいたいの機能が使用可能になる．
 
-== openssh-6.3p1 (!KoboRoot_hack.tgz) ==
+## openssh-6.3p1 (!KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ひょんなことから Eclipse RSE を使う機会に恵まれたのだが，結構面白かったので kobo でも使えるようにするために用意してみた．前出の dropbear と合わせることで Eclipse RSE の，だいたいの機能は使えるようになる．
@@ -370,7 +366,7 @@ dropbear を経由して起動されるので，特に追加設定の必要は�
 
 openssh-6.4 が出ているが，ssh に対するセキュリティフィックスだけなので今回は見送っている．
 
-== gdb-7.7 (!KoboRoot_hack.tgz) ==
+## gdb-7.7 (!KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ホストからのリモートデバッグができるよう，gdbserver を，また今回からは gdb 本体も入れてみた．存分にデバッグして欲しい(そんな人いる?)．
@@ -408,7 +404,7 @@ Cannot access memory at address 0x7c3
 }}}
 ちゃんと言うことをきくようなので，恐らく Eclipse CDT や Qt Creator からでも使えると思う．あれ，0x3000_0000 番台で止まってる，shared library は 0x4000_0000 からじゃなかったっけな....
 
-== i2c-tools-3.1.0 (!KoboRoot_hack.tgz) ==
+## i2c-tools-3.1.0 (!KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ベースにするバージョンを 3.1.0 に変更し，
@@ -481,7 +477,7 @@ CONFIG_TOUCHSCREEN_ZFORCE=y
 
 Neonode の zForce は MSP430 コミなのか( http://www.neonode.com/neonode-announces-collaboration-with-texas-instruments-enabling-next-generation-touch-screen-devices/ )．それで 2 コ載ってるわけなのね．
 
-== strace-4.8 (!KoboRoot_hack.tgz) ==
+## strace-4.8 (!KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 mobileread のフォーラムなどで strace を使って nickel の挙動などを調べている人がいたので，入れてみる気になった．例えば http://www.mobileread.com/forums/showthread.php?t=200706 とか．
@@ -503,7 +499,7 @@ open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/status", O_R
 }}}
 という感じになった．
 
-== libuuid-1.0.2 (!KoboRoot_hack.tgz) ==
+## libuuid-1.0.2 (!KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 特に特別なことをしておらず，
@@ -514,7 +510,7 @@ open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/status", O_R
 
 後述の parted-2.4 のために導入した．単独では意味を成さない．
 
-== parted-2.4 (!KoboRoot_hack.tgz) ==
+## parted-2.4 (!KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 特に特別なことをしておらず，
@@ -582,14 +578,14 @@ quit
 
 最新のリリースは 3.1 なのだが，3.0 以降はファイルシステム依存の実装を排除したとのこと(気持ちはよくわかる)で古いバージョンを採用した．
 
-== busybox-1.22.1 (!KoboRoot_hack.tgz) ==
+## busybox-1.22.1 (!KoboRoot_hack.tgz)
 ベースにするバージョンを 1.22.1 に変更し，特にコンパイルフラグを付加せずにただコンパイルしただけのものである．
 
 最初から入っているものはいくつかの機能が削れられていたので，いちおう自動で生成できるフルフルのコンフィグレーションで作ってみた．
 
 また，下手にあれこれコンパイルフラグを付けるとかえってサイズが大きくなってしまう傾向にあったので，何も付けないことにした．
 
-= 開発環境について =
+# 開発環境について
 開発ホストには Ubuntu 14.04 LTS を使用している(より正確には !VirtualBox 上で Ubuntu を動作させている)．
 
 開発ツールチェインには，https://github.com/kobolabs/Kobo-Reader の toolchain/gcc-linaro-arm-linux-gnueabihf-4.8-2013.04-20130417_linux.tar.bz2 を使用している．
@@ -598,12 +594,12 @@ clang + llvm 3.4.1 も併用している． ~~Ubuntu 14.04 にしてから具合
 
 Q8200 から E3-1225v2 にして Qt のコンフィグレーション、コンパイルが苦にならなくなった、快適。
 
-= DOING =
+# DOING
  * 外部 SD 起動機能を使ってフルバックアップ，文鎮復旧を実現するための準備を始める．
   * とりあえず ddrescue を hack 側に含めて動かしてみる．
   * やりかたがまとまったらメモを書く．
 
-= TODO =
+# TODO
  * できるものから clang + llvm でコンパイルしてみる．
  * byte swap のコードを gcc の組み込み関数に置換する(`__builtin_bswap32()` とかね)．
  * unrar-5.21 release が出ているので試してみる．
@@ -612,7 +608,7 @@ Q8200 から E3-1225v2 にして Qt のコンフィグレーション、コン�
  * busybox-1.23.1 で stable になったので試してみる．
  * dropbear-2015.67 が出ていたので試してみる．
 
-= PENDING =
+# PENDING
  * sqlite-3.7.17 から導入された mmap を試してみる．
  * i2ctools-3.1.1 が出ていたので様子を見てみる．
  * openssl ちょっと改良．
@@ -631,9 +627,9 @@ vrev64.8 q8,q8
 vst1.64  {d16-d17},[ip]
 }}}
 
-= おまけ =
+# おまけ
 
-== リカバリの簡略化 ==
+## リカバリの簡略化
 通常のリカバリ操作では，一旦工場出荷状態にして再起動してから最新のファームウエアに更新する必要がある．やや敷居が高いが，これを簡略化する方法について記載する．
  * recoveryfs 内の /upgrade/fs.tgz を用意する．
  * リカバリ動作で初期状態にしたいバージョンの !KoboRoot.tgz を用意する．
@@ -651,7 +647,7 @@ vst1.64  {d16-d17},[ip]
 
 recoveryfs のパーティションサイズが約 256MB なのでアップデートに含まれる !KoboRoot.tgz が今後肥大化していくと，このテが使えなくなるかもしれない．両方の tar ファイルを fs 上にほどいて tar ファイルを作りなおすと小さくできると思うが，uid や gid，パーミッションあたりに気を遣う必要がある(と思う)．
 
-== ダメ文字はなぜ治らないのか ==
+## ダメ文字はなぜ治らないのか
 rakuten の怠慢ではないかと。
 
 http://download.kobobooks.com/magento/userguides/downloads/KoboTouch/kobotouch_userguide_jp.pdf
@@ -672,7 +668,7 @@ http://download.kobobooks.com/magento/userguides/downloads/KoboTouch/kobotouch_u
 }}}
 とある．作者さんに問い合わせたところ、転送ファイルは epub と pdf だけに制限しているとのことで、cbz などには作用しないことがわかった。残念。でも、これを改良するのが現実的な解ってところではなかろうか、転送めんどくさいけど。
 
-== auto_vacuum を有効にしてみる ==
+## auto_vacuum を有効にしてみる
 sqlite には auto_vacuum 機能がある．
 
 簡単に試したいところであるが，残念ながら
@@ -699,7 +695,7 @@ PRAGMA auto_vacuum=1;
  % mv KoboReader.sqlite (some where)/.kobo/KoboReader.sqlite
 }}}
 
-== ChainLP で mozjpeg ==
+## ChainLP で mozjpeg
 mozjpeg はファイルサイズをより小さくするというプロジェクトなので，kobo に内蔵するのは意味が無いだろうとスルーしていた．
 
 ふと思い立って ChainLP で使う方法がないかと調べてみたところ，詳細設定の「画像」タブにある「画像形式」に「External」を指定することで外部コマンドを起動できることがわかった．それじゃぁ，と mozjpeg の cjpeg を使えるように Visual Stduio をウニャウニャし，さらにゴニョゴニョすることで無事に使えるようになった．
@@ -724,7 +720,7 @@ mozjpeg はファイルサイズをより小さくするというプロジェク
 
 要望があれば cjpeg の実行バイナリを kobohack-j に入れられるか検討するのだけれども，欲しい人いないよね?
 
-== jpeg と png どっちがいいのか ==
+## jpeg と png どっちがいいのか
 kobo で cbz や cbr を見るときの画像フォーマットは jpeg と png どっちがいいのか．その昔 16 階調グレースケール png 1 択というのをどこぞで読んだ気がするが，所有スキャナの出力は jpeg か pdf なので jpeg にしていた．
 
 さて，ホントのところは如何に.... mozjpeg で頑張ってみたので，調子に乗ってもうちょっと頑張ってみた．libpng-1.6.13 を !ImageMagick 経由で，以下のように変換を行った．
@@ -739,7 +735,7 @@ kobo で cbz や cbr を見るときの画像フォーマットは jpeg と png 
 
 ふむ，どうやら jpeg の方がいいらしい(timepng 使って良かったのだろうか)．
 
-== 隠し(?)サポートフォーマット ==
+## 隠し(?)サポートフォーマット
 ひょんなことから kobo は *xps フォーマットをサポート* しているっぽいことに気づいた．試したらちゃんと閲覧できたのだけれど，残念ながら自分的には使い道がない．価値を見い出す人がいるかもしれないので念のため触れておく．
 
 xps については以下を参照されたい．
@@ -751,7 +747,7 @@ Windows マシンであれば，仮想プリンタ *Microsoft XPS Document Write
 
 .... ん? Mobipocket ってのもサポートしているっぽいんだけど，これって....
 
-== 愛称一覧 ==
+## 愛称一覧
 ||愛称||製品名||
 ||trilogy||kobo Touch||
 ||pixie||kobo mini||
@@ -761,5 +757,5 @@ Windows マシンであれば，仮想プリンタ *Microsoft XPS Document Write
 ||dahlia||kobo Aura H2O||
 ||alyssum||???||
 
-= おわりに =
+# おわりに
 本文書の最新版は http://code.google.com/p/kobohack-j/wiki/README_261 で公開されているので，近況についてはこちらを参照されたい．
