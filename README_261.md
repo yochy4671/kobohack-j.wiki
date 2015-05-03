@@ -1,7 +1,7 @@
 # 配布物について
 現状の配布物には，以下のものが含まれている．
  * u-boot_hack.bin / u-boot_hack_mark4.bin
- * !KoboRoot.tgz
+ * KoboRoot.tgz
   * jpeg-turbo-1.4.0
    * http://libjpeg-turbo.virtualgl.org/
   * zlib-1.2.8
@@ -24,7 +24,7 @@
    * https://github.com/kobolabs/
   * libxml2-2.9.2
    * http://xmlsoft.org/
- * !KoboRoot_hack.tgz
+ * KoboRoot_hack.tgz
   * dropbear-2014.66
    * https://matt.ucc.asn.au/dropbear/dropbear.html
   * openssh-6.3p1
@@ -57,21 +57,19 @@
 
 microSD を交換(内部 ↔ 外部)しても同じ所で停止するので，u-boot 内の sd ドライバの作りが悪いのではないかな，と．
 
-{{{
-MMC read: dev # 0, block # 1023, count 1 partition # 0 ...
-1 blocks read: OK
-
-MMC read: dev # 0, block # 1024, count 1 partition # 0 ...
-1 blocks read: OK
-
-**************************
-**    Boot from SD      **
-**************************
-
-ram p=70000000,size=268435456
-
-MMC read: dev # 1, block # 1023, count 1 partition # 0 ...
-}}}
+    MMC read: dev # 0, block # 1023, count 1 partition # 0 ...
+    1 blocks read: OK
+    
+    MMC read: dev # 0, block # 1024, count 1 partition # 0 ...
+    1 blocks read: OK
+    
+    **************************
+    **    Boot from SD      **
+    **************************
+    
+    ram p=70000000,size=268435456
+    
+    MMC read: dev # 1, block # 1023, count 1 partition # 0 ...
 
 ふと気がついたことがある．
 
@@ -79,11 +77,11 @@ MMC read: dev # 1, block # 1023, count 1 partition # 0 ...
 
 新たに調達した touch は i.MX508 だったが，こいつだと外部 SD 起動できた(当然 microSDHC は同じモノを使用)．なんじゃこりゃ? 純粋な個体差ってことか?
 
-## jpeg-turbo-1.4.0 (!KoboRoot.tgz)
+## jpeg-turbo-1.4.0 (KoboRoot.tgz)
 http://libjpeg-turbo.virtualgl.org/ で配布されているものを
-{{{
--mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -O3
-}}}
+
+    -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -O3
+
 を付加して clang + llvm でコンパイルしただけのものである．
 
 1.3.1 では，CVE-2013-6629/6630 が修正されている．
@@ -92,53 +90,52 @@ http://libjpeg-turbo.virtualgl.org/ で配布されているものを
 
 ### 性能評価結果
 使用データには http://ja.wikipedia.org/wiki/レナ_(画像データ) に貼ってある l_hires.jpg(1084 x 2318, 24bpp) を使用し，伸長処理には djpeg を
-{{{
-#!/bin/sh
-for i in `seq 1 100`
-do
-  djpeg $1 > /dev/null
-done
-}}}
+
+    #!/bin/sh
+    for i in `seq 1 100`
+    do
+      djpeg $1 > /dev/null
+    done
+
 と 100 回繰り返し実行するシェルスクリプトを用いて time コマンドで計測した．スクリプトファイル，評価データはすべて /tmp 以下に置き SD へのアクセスが行われないよう配慮した．
 
 標準 (たぶん jpeg-turbo-1.2.90)
-{{{
-# time ./test.sh ./l_hires.jpg
-real    0m 15.81s
-user    0m 14.50s
-sys     0m 0.69s
-}}}
+
+    # time ./test.sh ./l_hires.jpg
+    real    0m 15.81s
+    user    0m 14.50s
+    sys     0m 0.69s
 
 jpeg-turbo-1.3.0 (linaro gcc 版)
-{{{
-# time ./test.sh ./l_hires.jpg
-real    0m 15.84s
-user    0m 14.51s
-sys     0m 0.79s
-}}}
+
+    # time ./test.sh ./l_hires.jpg
+    real    0m 15.84s
+    user    0m 14.51s
+    sys     0m 0.79s
 
 そんなわけで，以前のような劇的な改善が見られるようなことはなくなった．大変喜ばしいことである(いじり甲斐がなくなったけど)．
 
 今回から clang + llvm でコンパイルしたのだが，linaro gcc に比べてわずかに早くなる(cbz のモノクロ jpeg を試行回数 500 回で計測)．特筆すべきはオブジェクトのサイズが結構小さくなるところ．
-{{{
-linaro gcc 版
-# time ./test.sh P00007.jpg
-real    0m 26.41s
-user    0m 22.51s
-sys     0m 2.90s
 
-clang + llvm 版
-# time ./test.sh P00007.jpg
-real    0m 25.72s
-user    0m 22.66s
-sys     0m 2.76s
+    linaro gcc 版
+    
+    # time ./test.sh P00007.jpg
+    real    0m 26.41s
+    user    0m 22.51s
+    sys     0m 2.90s
+    
+    clang + llvm 版
 
-   text	   data	    bss	    dec	    hex	filename
- 218527	   1360	  65552	 285439	  45aff	libjpeg.so.62.1.0 (linaro gcc 版)
- 166095	   1348	  65544	 232987	  38e1b	libjpeg.so.62.1.0 (clang + llvm 版)
-}}}
+    # time ./test.sh P00007.jpg
+    real    0m 25.72s
+    user    0m 22.66s
+    sys     0m 2.76s
+    
+       text	   data	    bss	    dec	    hex	filename
+     218527	   1360	  65552	 285439	  45aff	libjpeg.so.62.1.0 (linaro gcc 版)
+     166095	   1348	  65544	 232987	  38e1b	libjpeg.so.62.1.0 (clang + llvm 版)
 
-## zlib-1.2.8 (!KoboRoot.tgz)
+## zlib-1.2.8 (KoboRoot.tgz)
 ベースにするバージョンを 1.2.8 に変更した以外に，以下の改良を加えている．
  * adler32 の neon 実装を g2cd プロジェクト http://sourceforge.net/projects/g2cd/ から拝借した
  * inffast の neon 実装を https://bugzilla.mozilla.org/show_bug.cgi?id=462796 から拝借した
@@ -146,9 +143,9 @@ sys     0m 2.76s
  * inffast の 16バイト未満のコピールーチンを http://sourceware.org/ml/libc-ports/2009-07/msg00003.html のコードを参考に書き換えた
  * zutil.h にある ZSWAP32() の実装を gcc の組み込み関数 `__builtin_bswap32()` に置き換え
 以上改良を加えた上で，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルした．
 
 `__builtin_bswap32()` の簡単な解説については後述する(unrarsrc の方がわかりやすいコードを出してきたから)．が，圧縮側にしか有効じゃないっぽいから意味ないかも．
@@ -156,24 +153,24 @@ sys     0m 2.76s
 ### 性能評価結果
 気が向いたらやる．
 
-## dosfstools-3.0.27 (!KoboRoot.tgz)
+## dosfstools-3.0.27 (KoboRoot.tgz)
 ベースにするバージョンを 3.0.27 に変更し，
-{{{
--mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize -O3
-}}}
+
+    -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize -O3
+
 を付加して clang + llvm でコンパイルしただけのものである．
 
-/etc/init.d/rcS に dosfsck -a -w /dev/mmcblk0p3 を実行するように書かれているが，!ChangeLog を確認すると 3.0.11 あたりに https://bugzilla.redhat.com/show_bug.cgi?id=660154 と不安になるような記載があるため念の為に入れることにした．
+/etc/init.d/rcS に dosfsck -a -w /dev/mmcblk0p3 を実行するように書かれているが，ChangeLog を確認すると 3.0.11 あたりに https://bugzilla.redhat.com/show_bug.cgi?id=660154 と不安になるような記載があるため念の為に入れることにした．
 
-なお !KoboReader/build/script/dosfstools.sh の記載に倣い，dosfsck と mkdosfs だけを /bin 以下に配置している(~~mkdosfs は recoveryfs に入れないと意味ないかも~~ recoveryfs では mkfs.vfat(busybox) を使っていた(ぉぃぉぃ)．どういう使い分けをしているんだ?)．
+なお KoboReader/build/script/dosfstools.sh の記載に倣い，dosfsck と mkdosfs だけを /bin 以下に配置している(~~mkdosfs は recoveryfs に入れないと意味ないかも~~ recoveryfs では mkfs.vfat(busybox) を使っていた(ぉぃぉぃ)．どういう使い分けをしているんだ?)．
 
 3.0.16 への更新の過程で，FAT のボリュームラベルは小文字を使ってはいけないことを知った．そうすると，recoveryfs の /etc/init.d/rcS に書いてある
-{{{
-mkfs.vfat -n KOBOeReader /dev/mmcblk0p3 && sync && sync
-}}}
+
+    mkfs.vfat -n KOBOeReader /dev/mmcblk0p3 && sync && sync
+
 は仕様外の使い方だということに，やれやれ．
 
-ちょっとした都合で開発機の MicroSDHC を !SanDisk の SDSDQUA-032G-U46A から Transcend の Class6 品に変えたところ，書籍の追加(sqliteファイルの更新)が我慢できないくらい遅くなった．単純な Class の差とは思えないくらい，である．I/O スケジューラーの設定は cfq になっているので一概には言えないが，やはりランダムアクセス重視じゃないとダメじゃないかと．
+ちょっとした都合で開発機の MicroSDHC を SanDisk の SDSDQUA-032G-U46A から Transcend の Class6 品に変えたところ，書籍の追加(sqliteファイルの更新)が我慢できないくらい遅くなった．単純な Class の差とは思えないくらい，である．I/O スケジューラーの設定は cfq になっているので一概には言えないが，やはりランダムアクセス重視じゃないとダメじゃないかと．
 
 dosfstools-3.0.18 から実行ファイル名が変更になったので、(ちょっと悩んだけど)追従するようにした。
 
@@ -186,22 +183,22 @@ dosfstools-3.0.26 で「頻繁な電源断によって生成された "odd" フ�
   * ファイルアクセスができず，削除もできない
 ファイルが，それにあたるらしい．「修復」といっても，正常な状態に戻るわけじゃないだろう．
 
-## freetype-2.5.5 (!KoboRoot.tgz)
+## freetype-2.5.5 (KoboRoot.tgz)
 ベースにするバージョンを 2.5.5 に変更した以外に，以下の改良を加えている．
  * FT_CONFIG_OPTION_SUBPIXEL_RENDERING の有効化
 以上改良を加えた上で，
-{{{
--mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -O3
-}}}
+
+    -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -O3
+
 を付加して clang + llvm でコンパイルしたものである．
 
 サブピクセルレンダリングの有効化は http://www.freetype.org/patents.html の Other Patent Issues に記載されているモノである(だからデフォルトのコンフィグレーションでは無効になっている)．
 
 とは言えそれだけのハズなのに，なぜかサイズが半分程度になるようである(clang + llvm でちょっと太ってしまった)．
-{{{
--rwxrwxr-x    1 root     root        433368 Mar 14 20:18 libfreetype.so.6.11.2
--rwxr-xr-x    1 root     root        753016 Jun  8 12:47 libfreetype.so.6.6.2
-}}}
+
+    -rwxrwxr-x    1 root     root        433368 Mar 14 20:18 libfreetype.so.6.11.2
+    -rwxr-xr-x    1 root     root        753016 Jun  8 12:47 libfreetype.so.6.6.2
+
 某所では Monotype のレンダラが入っているっポイ，という情報があり，その分が根こそぎサイズ減につながっているのかもしれない．と言っても半分はないだろう，と思うけれども．
 
 2.4.12 から Adobe の cff フォントのラスタライズ技術が取り込まれている(http://blogs.adobe.com/CCJKType/2013/05/adobe-contributes-cff-rasterizer-to-freetype-jp.html )．付属ドキュメントに倣い，デフォルトで有効になるようコードを修正して使ってみたところ，以前に比べてルビが読みやすくなった(2台並べて見比べた)．
@@ -220,37 +217,35 @@ dosfstools-3.0.26 で「頻繁な電源断によって生成された "odd" フ�
 ft2demos に含まれている ftbench で性能評価ができることがわかったので試しにやってみた．
 
 標準 (libfreetype.so.6.6.2, kobo-update-3.5.0 版)
-{{{
-# /tmp/ftbench -t 5 -p -s 14 -b a -f 0008 /tmp/arial.ttf
-Load                      : 73.191 us/op
-}}}
+
+    # /tmp/ftbench -t 5 -p -s 14 -b a -f 0008 /tmp/arial.ttf
+    Load                      : 73.191 us/op
 
 freetype-2.5.3 (clang + llvm 版)
-{{{
-# /tmp/ftbench -t 5 -p -s 14 -b a -f 0008 /tmp/arial.ttf
-Load                      : 58.648 us/op
-}}}
+
+    # /tmp/ftbench -t 5 -p -s 14 -b a -f 0008 /tmp/arial.ttf
+    Load                      : 58.648 us/op
 
 初期の頃(いつだったっけ?)に比べて標準配布のライブラリが 2 倍近く速くなっているので，こちらも置き換えの意味が無くなってきた．
 
-## unrarsrc-5.2.3 (!KoboRoot.tgz)
+## unrarsrc-5.2.3 (KoboRoot.tgz)
 ベースにするバージョンを 5.20(release) に変更した以外に，以下の改良を加えている．
  * shar256.cpp をコンパイラの最適化がききやすいように代入文をループ実行に書き換え
 以上改良を加えた上で，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしたものである．
 
 5.10 からはエンディアン変換の実装を builtin 関数に置き換えてもらった．
 
-## libpng-1.6.16 (!KoboRoot.tgz)
+## libpng-1.6.16 (KoboRoot.tgz)
 ベースにするバージョンを 1.6.16 に変更し，さらに
   * png.h にあるエンディアン変換のマクロを gcc の builtin 関数に置き換え
 以上改良を加えた上で，
-{{{
--mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vecorize
-}}}
+
+    -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vecorize
+
 を付加してコンパイルしたものである．
 
 1.6.4 は neon enable でコンパイルするとエラーになる．通報したら程なく 1.6.5 が出たがパッケージングミスなのか直ってなくて，さらに 1.6.6 が出た．
@@ -258,12 +253,11 @@ Load                      : 58.648 us/op
 1.6.7 からは neon の実装が C で書かれるようになり，thumb 出力できるようになった．
 
 Ubuntu のバージョンを上げたら clang + llvm の具合が悪くなった．なので今回は gcc でコンパイルしているのだが clang + llvm よりも小さくなった．インライン展開が減ったからか?
-{{{
-   text   data    bss     dec    hex filename
- 178688    980      4  179672  2bdd8 libpng16.so.16.4.0  (linaro gcc 版)
- 148010    884      4  148898  245a2 libpng16.so.16.7.0  (clang + llvm 版)
- 128486    968      4  129458  1f9b2 libpng16.so.16.13.0 (linaro gcc 版)
-}}}
+
+       text   data    bss     dec    hex filename
+     178688    980      4  179672  2bdd8 libpng16.so.16.4.0  (linaro gcc 版)
+     148010    884      4  148898  245a2 libpng16.so.16.7.0  (clang + llvm 版)
+     128486    968      4  129458  1f9b2 libpng16.so.16.13.0 (linaro gcc 版)
 
 1.6.8 で CVE-2013-6954 が修正された．
 
@@ -273,26 +267,26 @@ Ubuntu のバージョンを上げたら clang + llvm の具合が悪くなっ�
 
 ## expat-2.1.0 (!KoboRoot.tgz)
 ベースにするバージョンを 2.1.0 に変更し，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．
 
 前バージョンである 2.0.1 から実に 5 年近く経っていて，更新されたことを知らない人が多いんじゃないかと思う．こちらも多数の CVE が報告されているため，入れ替えた方が無難である(Changes ななめ読みしただけでも 5 つほど)．
 
 でも，どこからも参照されていないような感じがしてならない．
 
-## sqlite-3.8.7.4 (!KoboRoot.tgz)
+## sqlite-3.8.7.4 (KoboRoot.tgz)
 ベースにするバージョンを 3.8.7.4 に変更(qt-5.2.1 に入っている sqlite は 3.7.17)した以外に，以下の改良を加えている．
  * sqlite3Get4byte()，sqlite3Put4byte()，BYTESWAP32() の実装を gcc の組み込み関数 `__builtin_bswap32()` に置き換え
 以上改良を加えた上で，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加し，さらに
-{{{
-SQLITE_THREADSAFE SQLITE_ENABLE_FTS3 SQLITE_ENABLE_RTREE SQLITE_OMIT_LOAD_EXTENSION SQLITE_DEFAULT_WORKER_THREADS=1
-}}}
+
+    SQLITE_THREADSAFE SQLITE_ENABLE_FTS3 SQLITE_ENABLE_RTREE SQLITE_OMIT_LOAD_EXTENSION SQLITE_DEFAULT_WORKER_THREADS=1
+
 を define してコンパイルしたものである．前の 3 つは sqlite3 を普通に作ると付与されるもの，LOAD_EXTENTIONをOMITするのは qt-5.2.1 に組み込まれるときに付与されるもの，WORKER_THREADSを1にするのは独自に付与したものである．
 
 実は qt-5.2.1 に組み込まれるときには，さらに `SQLITE_OMIT_COMPLETE` が define されるのだが(src/3rdparty/sqlite.pri)，コマンドラインインターフェースの sqlite3 コマンドをリンクするときに undef でエラーになってしまうので，これは外しておいた(コマンド本体は収めていないけど)．
@@ -301,34 +295,34 @@ SQLITE_THREADSAFE SQLITE_ENABLE_FTS3 SQLITE_ENABLE_RTREE SQLITE_OMIT_LOAD_EXTENS
 
 3.8.7 から worker thread を生成できるようになったので試しに使ってみたが，効果を体感できなかった．う～む....
 
-## qt-5.2.1 (!KoboRoot.tgz)
+## qt-5.2.1 (KoboRoot.tgz)
 ベースにするバージョンは 5.2.1 のまま，今後あるかもしれない sqlite の更新を容易にするために `-system-sqlite` を付与してコンフィグレーションし
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしたものである．
 
 今回は sqldriver プラグイン部分だけを収めている，あしからず．
 
-## libxml2-2.9.2 (!KoboRoot.tgz)
+## libxml2-2.9.2 (KoboRoot.tgz)
 ベースにするバージョンを 2.9.2 に変更し，
-{{{
--mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -mthumb -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．
 
 2.9.2 で CVE-2014-3660 と CVE-2014-0191 が修正された．
 
-## dropbear-2014.66 (!KoboRoot_hack.tgz)
+## dropbear-2014.66 (KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ひょんなことから Eclipse RSE を使う機会に恵まれたのだが，結構面白かったので kobo でも使えるようにするために用意してみた．内容的には以下の改良を加えている．
 
  * エンディアン変換マクロを gcc の組み込み関数 `__builtin_bswap32()` に置き換え
 以上改良を加えた上で，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．
 
 なお dropbear-2013.59 以降では CVE-2013-4421/4434 が修正されている．
@@ -338,88 +332,88 @@ dropbear-2013.62 以降では，楕円曲線暗号のサポートとホスト鍵
 以下に当方が ssh 接続するまでに行った手順を記述する．好みに応じて適宜変更して使用してほしい．
 
  # ホスト鍵を生成するディレクトリを作成する
-{{{
-# mkdir /etc/dropbear
-}}}
+
+    # mkdir /etc/dropbear
+
  # inetd 経由で起動するよう仕込みをする(たぶん inetd の仕込みはできてるよね?)
-{{{
-# vi /etc/inetd.conf
-22      stream  tcp     nowait  root    /bin/dropbearmulti dropbear -i -B -R
-# kill -HUP (inetd の PID)
-}}}
+
+    # vi /etc/inetd.conf
+    22      stream  tcp     nowait  root    /bin/dropbearmulti dropbear -i -B -R
+    # kill -HUP (inetd の PID)
+
 以上で root のパスワードなしのまま ssh 接続できると思われる(ttssh2 などでチェックされたい)．初回接続時に該当暗号アルゴリズムのホスト鍵がなかった場合には自動生成処理が走るため接続に失敗するかもしれないが，次からは普通に接続できるようになる．
 
 さらに後述の openssh(に含まれる sftp-server) と組み合わせることで Eclipse RSE のだいたいの機能が使用可能になる．
 
-## openssh-6.3p1 (!KoboRoot_hack.tgz)
+## openssh-6.3p1 (KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ひょんなことから Eclipse RSE を使う機会に恵まれたのだが，結構面白かったので kobo でも使えるようにするために用意してみた．前出の dropbear と合わせることで Eclipse RSE の，だいたいの機能は使えるようになる．
 
 dropbear には sftp が含まれていないため，sftp-server だけをこちらから流用した．内容的には
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．
 
 dropbear を経由して起動されるので，特に追加設定の必要はない．
 
 openssh-6.4 が出ているが，ssh に対するセキュリティフィックスだけなので今回は見送っている．
 
-## gdb-7.7 (!KoboRoot_hack.tgz)
+## gdb-7.7 (KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ホストからのリモートデバッグができるよう，gdbserver を，また今回からは gdb 本体も入れてみた．存分にデバッグして欲しい(そんな人いる?)．
 
 リモートデバッグについては nickel の PID に attach しておき，devkitPro の arm-none-eabi-gdb から手動接続し，info registers, info float，info threads の出力とか，^C による実行の中断，continue による実行の再開とかもやってみた．
-{{{
-(gdb) info registers
-r0             0xfffffdfe       4294966782
-r1             0x10eb370        17740656
-r2             0x10eb588        17741192
-r3             0x10eb7a0        17741728
-r4             0x7ed09808       2127599624
-r5             0x7ed0992c       2127599916
-r6             0x10eb588        17741192
-r7             0x8e     142
-r8             0x10eb370        17740656
-r9             0x7ed09808       2127599624
-r10            0xe      14
-r11            0x415    1045
-r12            0x0      0
-sp             0x7ed097d8       0x7ed097d8
-lr             0x30aa8fe4       816484324
-pc             0x30a936b0       0x30a936b0
-cpsr           0x80000010       -2147483632
-(gdb) info threads
-Cannot access memory at address 0x7c3
-  Id   Target Id         Frame
-  6    Thread 924        0x30a936b0 in ?? ()
-  5    Thread 923        0x3081f6b0 in ?? ()
-  4    Thread 844        0x30a936b0 in ?? ()
-  3    Thread 843        0x30a936b0 in ?? ()
-  2    Thread 839        0x30a936b0 in ?? ()
-* 1    Thread 766        0x30a936b0 in ?? ()
-Cannot access memory at address 0x7c3
-}}}
+
+    (gdb) info registers
+    r0             0xfffffdfe       4294966782
+    r1             0x10eb370        17740656
+    r2             0x10eb588        17741192
+    r3             0x10eb7a0        17741728
+    r4             0x7ed09808       2127599624
+    r5             0x7ed0992c       2127599916
+    r6             0x10eb588        17741192
+    r7             0x8e     142
+    r8             0x10eb370        17740656
+    r9             0x7ed09808       2127599624
+    r10            0xe      14
+    r11            0x415    1045
+    r12            0x0      0
+    sp             0x7ed097d8       0x7ed097d8
+    lr             0x30aa8fe4       816484324
+    pc             0x30a936b0       0x30a936b0
+    cpsr           0x80000010       -2147483632
+    (gdb) info threads
+    Cannot access memory at address 0x7c3
+      Id   Target Id         Frame
+      6    Thread 924        0x30a936b0 in ?? ()
+      5    Thread 923        0x3081f6b0 in ?? ()
+      4    Thread 844        0x30a936b0 in ?? ()
+      3    Thread 843        0x30a936b0 in ?? ()
+      2    Thread 839        0x30a936b0 in ?? ()
+    * 1    Thread 766        0x30a936b0 in ?? ()
+    Cannot access memory at address 0x7c3
+
 ちゃんと言うことをきくようなので，恐らく Eclipse CDT や Qt Creator からでも使えると思う．あれ，0x3000_0000 番台で止まってる，shared library は 0x4000_0000 からじゃなかったっけな....
 
-## i2c-tools-3.1.0 (!KoboRoot_hack.tgz)
+## i2c-tools-3.1.0 (KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 ベースにするバージョンを 3.1.0 に変更し，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．i2cset/i2cget は入っているのに i2cdetect/i2cdump が入っていないので，入れてみようかと(完全にハード解析用....)．
 
 デバイスファイルを見ると，
-{{{
-# ls -al /dev/i2c-*
-crw-rw----    1 root     root       89,   0 Apr 26 07:54 /dev/i2c-0
-crw-rw----    1 root     root       89,   1 Apr 26 07:54 /dev/i2c-1
-crw-rw----    1 root     root       89,   2 Apr 26 07:54 /dev/i2c-2
-}}}
+
+    # ls -al /dev/i2c-*
+    crw-rw----    1 root     root       89,   0 Apr 26 07:54 /dev/i2c-0
+    crw-rw----    1 root     root       89,   1 Apr 26 07:54 /dev/i2c-1
+    crw-rw----    1 root     root       89,   2 Apr 26 07:54 /dev/i2c-2
+
 と I2C バスは 3 つあり，i2cdetect を使ってみると
  * I2CBUS 0 のスレーブアドレス 0x50 で UU (たぶん Neonode zForce の MSP430)
  * I2CBUS 1 のスレーブアドレス 0x48 でなにやら検出 (たぶん LM75A)
@@ -430,13 +424,13 @@ crw-rw----    1 root     root       89,   2 Apr 26 07:54 /dev/i2c-2
 ここで LM75A(温度センサー) のデバイスシートを確認すると，i2c スレーブアドレスは 0b1001XXX ということでとり得る値の範囲は 0x48 から 0x4f ということになる．なので I2CBUS 1 に接続されている 0x48 のデバイスは LM75A ではなかろうかと思われる．
 
 試しに i2cdump を使ってみると....
-{{{
-# i2cdump -y 1 0x48 w
-     0,8  1,9  2,a  3,b  4,c  5,d  6,e  7,f
-00: 4018 ff00 004b 0050 ffff ffff ffff ffff
-08: 4018 ff00 004b 0050 ffff ffff ffff ffff
-    :
-}}}
+
+    # i2cdump -y 1 0x48 w
+         0,8  1,9  2,a  3,b  4,c  5,d  6,e  7,f
+    00: 4018 ff00 004b 0050 ffff ffff ffff ffff
+    08: 4018 ff00 004b 0050 ffff ffff ffff ffff
+        :
+
 と，出てくる．レジスタ 0 が 0x1840 で下位 5bit が無効だから値としては 0b00011000010 = 194 となり，0.125 を乗じて 24.25 度と検出しているようである．
 レジスタ 2 と 3 がデフォルト値なので，これはもう確定でしょ．
 
@@ -469,54 +463,52 @@ zForce の Linux ドライバを発見した( http://permalink.gmane.org/gmane.l
 
 なんだ，github にあるカーネルコードには zForce ドライバが入っているじゃないか．ほいで，
 
-{{{
-CONFIG_TOUCHSCREEN_ZFORCE=y
-}}}
+    CONFIG_TOUCHSCREEN_ZFORCE=y
 
 だから，カーネル組み込みになってる，フムフム．
 
 Neonode の zForce は MSP430 コミなのか( http://www.neonode.com/neonode-announces-collaboration-with-texas-instruments-enabling-next-generation-touch-screen-devices/ )．それで 2 コ載ってるわけなのね．
 
-## strace-4.8 (!KoboRoot_hack.tgz)
+## strace-4.8 (KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 mobileread のフォーラムなどで strace を使って nickel の挙動などを調べている人がいたので，入れてみる気になった．例えば http://www.mobileread.com/forums/showthread.php?t=200706 とか．
 
 特に特別なことをしておらず，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．
 
 nickel に attach して open をトレースすると，
-{{{
-# strace -e open -p 763
-Process 763 attached
-open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/capacity", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 17
-open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/status", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 17
-open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/status", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 17
-    :
-}}}
+
+    # strace -e open -p 763
+    Process 763 attached
+    open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/capacity", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 17
+    open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/status", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 17
+    open("/sys/devices/platform/pmic_battery.1/power_supply/mc13892_bat/status", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 17
+        :
+
 という感じになった．
 
-## libuuid-1.0.2 (!KoboRoot_hack.tgz)
+## libuuid-1.0.2 (KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 特に特別なことをしておらず，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．
 
 後述の parted-2.4 のために導入した．単独では意味を成さない．
 
-## parted-2.4 (!KoboRoot_hack.tgz)
+## parted-2.4 (KoboRoot_hack.tgz)
 これは kobo 上で動作するアプリケーションを開発する方向けのモノである．
 
 特に特別なことをしておらず，
-{{{
--march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
-}}}
+
+    -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
+
 を付加してコンパイルしただけのものである．
 
 PC のハードディスク交換時に gparted を使っている．kobo の FAT32 領域(/dev/mmcblk0p3) のリサイズにも使えるのではないかと思い立って試してみたところ，何事も無く使えてしまったので含めてみた．
@@ -526,59 +518,58 @@ PC のハードディスク交換時に gparted を使っている．kobo の FA
 以下を参考にされたい．http://www.mobileread.com/forums/showthread.php?t=230158
 
 ざっくり手順は以下のとおり．
-{{{
-# killall nickel
-# umount /dev/mmcblk0p3
-# parted
-GNU Parted 2.4
-Using /dev/mmcblk0
-Welcome to GNU Parted! Type 'help' to view a list of commands.
-(parted) print
-print
-Model: SD 00000 (sd/mmc)
-Disk /dev/mmcblk0: 8166MB
-Sector size (logical/physical): 512B/512B
-Partition Table: msdos
 
-Number  Start   End     Size    Type     File system  Flags
- 1      9961kB  278MB   268MB   primary  ext4
- 2      278MB   547MB   268MB   primary  ext4
- 3      547MB   1978MB  1431MB  primary  fat32
-
-(parted) resize 3
-resize 3
-WARNING: you are attempting to use parted to operate on (resize) a file system.
-parted's file system manipulation code is not as robust as what you'll find in
-dedicated, file-system-specific packages like e2fsprogs.  We recommend
-you use parted only to manipulate partition tables, whenever possible.
-Support for performing most operations on most types of file systems
-will be removed in an upcoming release.
-
-Start?  [547MB]? 
-
-End?  [1978MB]? -1
--1
-moving data... 88%      (time left 00:00)
-(parted) print
-print
-Model: SD 00000 (sd/mmc)
-Disk /dev/mmcblk0: 8166MB
-Sector size (logical/physical): 512B/512B
-Partition Table: msdos
-
-Number  Start   End     Size    Type     File system  Flags
- 1      9961kB  278MB   268MB   primary  ext4
- 2      278MB   547MB   268MB   primary  ext4
- 3      547MB   8166MB  7619MB  primary  fat32
-
-(parted) quit
-quit
-# reboot
-}}}
+    # killall nickel
+    # umount /dev/mmcblk0p3
+    # parted
+    GNU Parted 2.4
+    Using /dev/mmcblk0
+    Welcome to GNU Parted! Type 'help' to view a list of commands.
+    (parted) print
+    print
+    Model: SD 00000 (sd/mmc)
+    Disk /dev/mmcblk0: 8166MB
+    Sector size (logical/physical): 512B/512B
+    Partition Table: msdos
+    
+    Number  Start   End     Size    Type     File system  Flags
+     1      9961kB  278MB   268MB   primary  ext4
+     2      278MB   547MB   268MB   primary  ext4
+     3      547MB   1978MB  1431MB  primary  fat32
+    
+    (parted) resize 3
+    resize 3
+    WARNING: you are attempting to use parted to operate on (resize) a file system.
+    parted's file system manipulation code is not as robust as what you'll find in
+    dedicated, file-system-specific packages like e2fsprogs.  We recommend
+    you use parted only to manipulate partition tables, whenever possible.
+    Support for performing most operations on most types of file systems
+    will be removed in an upcoming release.
+    
+    Start?  [547MB]? 
+    
+    End?  [1978MB]? -1
+    -1
+    moving data... 88%      (time left 00:00)
+    (parted) print
+    print
+    Model: SD 00000 (sd/mmc)
+    Disk /dev/mmcblk0: 8166MB
+    Sector size (logical/physical): 512B/512B
+    Partition Table: msdos
+    
+    Number  Start   End     Size    Type     File system  Flags
+     1      9961kB  278MB   268MB   primary  ext4
+     2      278MB   547MB   268MB   primary  ext4
+     3      547MB   8166MB  7619MB  primary  fat32
+    
+    (parted) quit
+    quit
+    # reboot
 
 最新のリリースは 3.1 なのだが，3.0 以降はファイルシステム依存の実装を排除したとのこと(気持ちはよくわかる)で古いバージョンを採用した．
 
-## busybox-1.22.1 (!KoboRoot_hack.tgz)
+## busybox-1.22.1 (KoboRoot_hack.tgz)
 ベースにするバージョンを 1.22.1 に変更し，特にコンパイルフラグを付加せずにただコンパイルしただけのものである．
 
 最初から入っているものはいくつかの機能が削れられていたので，いちおう自動で生成できるフルフルのコンフィグレーションで作ってみた．
@@ -615,17 +606,16 @@ Q8200 から E3-1225v2 にして Qt のコンフィグレーション、コン�
   * 1.0.2 がキタ．
   * エンディアン変換のコードをちょっと書き換えてみた．パフォーマンス測定をお楽しみに．
   * 差が感じられないので保留．
-{{{
-vld1.64  {d16-d17},[ip]
-vrev64.8 q8,q8
-vmov     r1,r0,d16
-vmov     r3,r2,d17
-bl       _armv4_AES_decrypt
-vmov     d16,r1,r0
-vmov     d17,r3,r2
-vrev64.8 q8,q8
-vst1.64  {d16-d17},[ip]
-}}}
+
+    vld1.64  {d16-d17},[ip]
+    vrev64.8 q8,q8
+    vmov     r1,r0,d16
+    vmov     r3,r2,d17
+    bl       _armv4_AES_decrypt
+    vmov     d16,r1,r0
+    vmov     d17,r3,r2
+    vrev64.8 q8,q8
+    vst1.64  {d16-d17},[ip]
 
 # おまけ
 
@@ -635,9 +625,9 @@ vst1.64  {d16-d17},[ip]
  * リカバリ動作で初期状態にしたいバージョンの !KoboRoot.tgz を用意する．
  * 両方のファイルを gunzip して tar ファイルにする．
  * 2 つの tar ファイルを結合し，新たな fs.tar を作成する．
-{{{
-% tar --concatenate --file fs.tar KoboRoot.tar
-}}}
+
+    % tar --concatenate --file fs.tar KoboRoot.tar
+
  * gzip 圧縮して新たな fs.tgz を作成する．
  * できた fs.tgz を recoveryfs の /upgrade 以下に上書きする．
  * ついでに recoveryfs 内の /upgrade に !KoboRoot.tgz を用意した中にある upgrade の中身(u-boot.bin と uImage)をコピーしておく．
@@ -663,37 +653,36 @@ http://download.kobobooks.com/magento/userguides/downloads/KoboTouch/kobotouch_u
 以下、蛇足。
 
 たまたま kobo にファイル転送しつつ本棚を自動作成する ruby スクリプトを公開しているサイトを発見した．ここの「備考」の記載を一部引用すると....
-{{{
-ファイル名に日本語などが使われる場合は、 (Koboの仕様っぽい)不具合の回避のために Base64 っぽいリネームが行なわれます。 
-}}}
+
+    ファイル名に日本語などが使われる場合は、 (Koboの仕様っぽい)不具合の回避のために Base64 っぽいリネームが行なわれます。 
+
 とある．作者さんに問い合わせたところ、転送ファイルは epub と pdf だけに制限しているとのことで、cbz などには作用しないことがわかった。残念。でも、これを改良するのが現実的な解ってところではなかろうか、転送めんどくさいけど。
 
 ## auto_vacuum を有効にしてみる
 sqlite には auto_vacuum 機能がある．
 
 簡単に試したいところであるが，残念ながら
-{{{
-Therefore, auto-vacuuming must be turned on before any tables are created. It is not possible to enable or disable auto-vacuum after a table has been created.
-}}}
+
+    Therefore, auto-vacuuming must be turned on before any tables are created. It is not possible to enable or disable auto-vacuum after a table has been created.
+
 ということでやや敷居が高い．当方が試した手順をちょっと書いておくので参考にされたい．
 
  * ダンプする (処理系が UTF-8 を通す状態で実行すること)
-{{{
-% echo '.dump' | sqlite3 (some where)/.kobo/KoboReader.sqlite > KoboReader.txt
-}}}
- * 前述の英文にある通り !KoboReader.txt の CREATE TABLE よりも前に PRAGMA を追加
-{{{
-% vi KoboReader.txt
-PRAGMA auto_vacuum=1;
-}}}
+
+    % echo '.dump' | sqlite3 (some where)/.kobo/KoboReader.sqlite > KoboReader.txt
+
+ * 前述の英文にある通り !KoboReader.txt の CREATE TABLE よりも前に PRAGMA を追加する
+
+    % vi KoboReader.txt
+    PRAGMA auto_vacuum=1;
+
  * db ファイルを復元する
-{{{
-% sqlite3 KoboReader.sqlite < KoboReader.txt
-}}}
+
+    % sqlite3 KoboReader.sqlite < KoboReader.txt
+
  * 既存のファイルと置き換える(別途バックアップはとっておくこと)
-{{{
- % mv KoboReader.sqlite (some where)/.kobo/KoboReader.sqlite
-}}}
+
+     % mv KoboReader.sqlite (some where)/.kobo/KoboReader.sqlite
 
 ## ChainLP で mozjpeg
 mozjpeg はファイルサイズをより小さくするというプロジェクトなので，kobo に内蔵するのは意味が無いだろうとスルーしていた．
@@ -725,9 +714,7 @@ kobo で cbz や cbr を見るときの画像フォーマットは jpeg と png 
 
 さて，ホントのところは如何に.... mozjpeg で頑張ってみたので，調子に乗ってもうちょっと頑張ってみた．libpng-1.6.13 を !ImageMagick 経由で，以下のように変換を行った．
 
-{{{
-% convert -depth 4 -colorspace gray -format png -geometry 758x1024 hogehoge.jpg hogehoge.png
-}}}
+    % convert -depth 4 -colorspace gray -format png -geometry 758x1024 hogehoge.jpg hogehoge.png
 
 ||元画像 jpeg (1106 x 1600)||445,419byte||||
 ||mozjpeg-2.1 (758 x 1024, 8bpp, grayscale, progressive)||129,478byte||4.71sec (djpeg 100回ループ)||
