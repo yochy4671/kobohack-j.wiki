@@ -46,8 +46,11 @@
 # 差分の簡単な説明
 ## u-boot_hack.bin / u-boot_hack_mark4.bin
 この u-boot_hack.bin を内蔵 SD に書き込むことで，外部 SD 起動の条件が変更され容易に実現可能になる．
-||旧条件||外部 SD スロットにカードが装着されいる && ホームキーが押されている && 電源スイッチがスライドされたままである．||
-||新条件||外部 SD スロットにカードが装着されいる．||
+
+||条件|
+|:--|:--|
+|旧|外部 SD スロットにカードが装着されいる && ホームキーが押されている && 電源スイッチがスライドされたままである．|
+|新|外部 SD スロットにカードが装着されいる．|
 
 外部 SD 起動は uImage を外部 SD からロードし，かつ root=/dev/mmcblk1p1 で起動するため，カーネルや rootfs の差し替えが簡単にできハックに大変有用であるが，本バイナリは u-boot の書き換え方法を十分に理解できている方々向けのものである(文鎮化しても動じない，等)．
 
@@ -209,7 +212,7 @@ dosfstools-3.0.26 で「頻繁な電源断によって生成された "odd" フ�
 
 2.5.1 から http://mimosa-pudica.net/unix-font.html に記載のパッチを適用をやめてみた．いちおう新旧ライブラリを入れた touch を 2 台ならべてルビの目視比較をしてみたりしたが，特に差は感じられなかった．Adobe エンジンの効果かなと勝手に予想．
 
-2.5.3 で CVE-2014-2240 が修正された．!HarfBuzz レンダラを入れてみたいところだが，コンパイルに手間取ってい ~~るので精進中~~ たが，なんとなくコンパイルできるようになった(入れるなら hack 側にだけど)．!HarfBuzz はレンダラではなくてレイアウトエンジンである記載を見つけた．ということは，入れても意味なさそうな気がしてきた．もうちょっと素性を調べてみよう．
+2.5.3 で CVE-2014-2240 が修正された．HarfBuzz レンダラを入れてみたいところだが，コンパイルに手間取ってい ~~るので精進中~~ たが，なんとなくコンパイルできるようになった(入れるなら hack 側にだけど)．HarfBuzz はレンダラではなくてレイアウトエンジンである記載を見つけた．ということは，入れても意味なさそうな気がしてきた．もうちょっと素性を調べてみよう．
 
 2.5.4 で CVE-2014-2240 が修正された．
 
@@ -265,7 +268,7 @@ Ubuntu のバージョンを上げたら clang + llvm の具合が悪くなっ�
 
 1.6.15 でメモリの不正アクセスに関する脆弱性が修正されているとのこと．
 
-## expat-2.1.0 (!KoboRoot.tgz)
+## expat-2.1.0 (KoboRoot.tgz)
 ベースにするバージョンを 2.1.0 に変更し，
 
     -march=armv7-a -mtune=cortex-a8 -mfpu=neon -ftree-vectorize
@@ -440,24 +443,25 @@ IC2BUS 0 と 2 で UU が検出されるアドレスがあるところを見る�
 
 レジスタマップメモ
 
-||レジスタアドレス||中身||R/W||レジスタアドレス||中身||R/W||
-||0x00||プロセッサバージョン||R only(?)||0xa1||フロントライト?||W only(?)||
-||0x04||年月日時分秒||R only(?)||0xa2||フロントライト?||W only(?)||
-||0x05||年月日時分秒||W only(?)||0xa3||フロントライト?||W only(?)||
-||0x08||?||R only(?)||0xa4||フロントライト?||W only(?)||
-||0x10||年||W only(?)||0xa5||フロントライト?||W only(?)||
-||0x11||月||W only(?)||0xa6||フロントライト?||W only(?)||
-||0x12||日||W only(?)||0xa7||フロントライト?||W only(?)||
-||0x13||時||W only(?)||||||||
-||0x14||分||W only(?)||||||||
-||0x15||秒||W only(?)||||||||
-||0x16||?||W only(?)||||||||
-||0x20||年月||R only(?)||||||||
-||0x21||日時||R only(?)||||||||
-||0x23||分秒||R only(?)||||||||
-||0x41||?||R only(?)||||||||
-||0x42||?||R only(?)||||||||
-||0x60||?||R only(?)||||||||
+|レジスタアドレス|中身|R/W|レジスタアドレス|中身|R/W|
+|:--|:--|:--|:--|:--|:--|
+|0x00|プロセッサバージョン|R only(?)|0xa1|フロントライト?|W only(?)|
+|0x04|年月日時分秒|R only(?)|0xa2|フロントライト?|W only(?)|
+|0x05|年月日時分秒|W only(?)|0xa3|フロントライト?|W only(?)|
+|0x08|?|R only(?)|0xa4|フロントライト?|W only(?)|
+|0x10|年|W only(?)|0xa5|フロントライト?|W only(?)|
+|0x11|月|W only(?)|0xa6|フロントライト?|W only(?)|
+|0x12|日|W only(?)|0xa7|フロントライト?|W only(?)|
+|0x13|時|W only(?)||||
+|0x14|分|W only(?)|||||
+|0x15|秒|W only(?)|||||
+|0x16|?|W only(?)|||||
+|0x20|年月|R only(?)|||||
+|0x21|日時|R only(?)|||||
+|0x23|分秒|R only(?)|||||
+|0x41|?|R only(?)|||||
+|0x42|?|R only(?)|||||
+|0x60|?|R only(?)|||||
 
 zForce の Linux ドライバを発見した( http://permalink.gmane.org/gmane.linux.kernel.input/31490 )．本家には反映されてないみたいなので，現状はユーザーランドから i2c ドライバ経由でハンドリングしているのだろう．あれ，dmesg に zforce の文字列が( https://github.com/androidzaurus/kobo-touch-rakuten/blob/master/dmesg.txt )．
 
@@ -577,7 +581,7 @@ PC のハードディスク交換時に gparted を使っている．kobo の FA
 また，下手にあれこれコンパイルフラグを付けるとかえってサイズが大きくなってしまう傾向にあったので，何も付けないことにした．
 
 # 開発環境について
-開発ホストには Ubuntu 14.04 LTS を使用している(より正確には !VirtualBox 上で Ubuntu を動作させている)．
+開発ホストには Ubuntu 14.04 LTS を使用している(より正確には VirtualBox 上で Ubuntu を動作させている)．
 
 開発ツールチェインには，https://github.com/kobolabs/Kobo-Reader の toolchain/gcc-linaro-arm-linux-gnueabihf-4.8-2013.04-20130417_linux.tar.bz2 を使用している．
 
@@ -622,7 +626,7 @@ Q8200 から E3-1225v2 にして Qt のコンフィグレーション、コン�
 ## リカバリの簡略化
 通常のリカバリ操作では，一旦工場出荷状態にして再起動してから最新のファームウエアに更新する必要がある．やや敷居が高いが，これを簡略化する方法について記載する．
  * recoveryfs 内の /upgrade/fs.tgz を用意する．
- * リカバリ動作で初期状態にしたいバージョンの !KoboRoot.tgz を用意する．
+ * リカバリ動作で初期状態にしたいバージョンの KoboRoot.tgz を用意する．
  * 両方のファイルを gunzip して tar ファイルにする．
  * 2 つの tar ファイルを結合し，新たな fs.tar を作成する．
 
@@ -630,12 +634,12 @@ Q8200 から E3-1225v2 にして Qt のコンフィグレーション、コン�
 
  * gzip 圧縮して新たな fs.tgz を作成する．
  * できた fs.tgz を recoveryfs の /upgrade 以下に上書きする．
- * ついでに recoveryfs 内の /upgrade に !KoboRoot.tgz を用意した中にある upgrade の中身(u-boot.bin と uImage)をコピーしておく．
+ * ついでに recoveryfs 内の /upgrade に KoboRoot.tgz を用意した中にある upgrade の中身(u-boot.bin と uImage)をコピーしておく．
 これで通常のリカバリ操作だけで，最初から任意のバージョンで動作させられる．
 
-手元の fs.tgz が約 110 MB，kobo-update-2.4.0.zip の !KoboRoot.tgz が 68MB ということで，結合すると約 180MB くらいになった．
+手元の fs.tgz が約 110 MB，kobo-update-2.4.0.zip の KoboRoot.tgz が 68MB ということで，結合すると約 180MB くらいになった．
 
-recoveryfs のパーティションサイズが約 256MB なのでアップデートに含まれる !KoboRoot.tgz が今後肥大化していくと，このテが使えなくなるかもしれない．両方の tar ファイルを fs 上にほどいて tar ファイルを作りなおすと小さくできると思うが，uid や gid，パーミッションあたりに気を遣う必要がある(と思う)．
+recoveryfs のパーティションサイズが約 256MB なのでアップデートに含まれる KoboRoot.tgz が今後肥大化していくと，このテが使えなくなるかもしれない．両方の tar ファイルを fs 上にほどいて tar ファイルを作りなおすと小さくできると思うが，uid や gid，パーミッションあたりに気を遣う必要がある(と思う)．
 
 ## ダメ文字はなぜ治らないのか
 rakuten の怠慢ではないかと。
@@ -671,7 +675,7 @@ sqlite には auto_vacuum 機能がある．
 
     % echo '.dump' | sqlite3 (some where)/.kobo/KoboReader.sqlite > KoboReader.txt
 
- * 前述の英文にある通り !KoboReader.txt の CREATE TABLE よりも前に PRAGMA を追加する
+ * 前述の英文にある通り KoboReader.txt の CREATE TABLE よりも前に PRAGMA を追加する
 
     % vi KoboReader.txt
     PRAGMA auto_vacuum=1;
@@ -691,19 +695,21 @@ mozjpeg はファイルサイズをより小さくするというプロジェク
 
 手元の自炊ファイルを処理させると，えらいサイズが小さくなる．Windows 内蔵のエンコーダーがバカなのか，IJG の実装がいいのか，mozjpeg が優秀なのか，サッパリわからない．そんなわけで mozjpeg だけでなく IJG の cjpeg も用意し，比較．
 
-||使用エンコーダー(設定)||198ページものの漫画||285ページものの小説||
-||ChainLP JPEG (デフォルト)||32,570,656 bytes||35,975,913 bytes||
-||IJG jpeg-9a (デフォルト)||29,344,535 bytes||||
-||mozjpeg-2.1 (デフォルト)||23,296,104 bytes||26,331,081 bytes||
-||mozjpeg-2.1 (force grayscale)||23,017,331 bytes||||
+|使用エンコーダー(設定)|198ページものの漫画|285ページものの小説|
+|:--|:--|:--|
+|ChainLP JPEG (デフォルト)|32,570,656 bytes|35,975,913 bytes|
+|IJG jpeg-9a (デフォルト)|29,344,535 bytes||
+|mozjpeg-2.1 (デフォルト)|23,296,104 bytes|26,331,081 bytes|
+|mozjpeg-2.1 (force grayscale)|23,017,331 bytes||
 
 結果だけを見ると mozjpeg が優秀，という事になりそうだ．妥当な比較なのかやや怪しいけれども．画像1枚の伸長時間も比較してみた．
 
-||使用エンコーダー(設定)||ファイルサイズ||伸長時間(djpeg 100回ループ)||
-||IJG jpeg-9a(デフォルト)||162,889byte||4.96sec||
-||IJG jpeg-9a(progressive)||150,758byte||10.29sec||
-||mozjpeg-2.1 (デフォルト)||130,735byte||7.51sec||
-||mozjpeg-2.1 (progressive)||129,478byte||4.71sec||
+|使用エンコーダー(設定)|ファイルサイズ|伸長時間(djpeg 100回ループ)|
+|:--|:--|:--|
+|IJG jpeg-9a(デフォルト)|162,889byte|4.96sec|
+|IJG jpeg-9a(progressive)|150,758byte|10.29sec|
+|mozjpeg-2.1 (デフォルト)|130,735byte|7.51sec|
+|mozjpeg-2.1 (progressive)|129,478byte|4.71sec|
 
 肝心の出力画像だが，見比べた範囲では差を感じなかったので mozjpeg を常用しよう．
 
@@ -712,13 +718,14 @@ mozjpeg はファイルサイズをより小さくするというプロジェク
 ## jpeg と png どっちがいいのか
 kobo で cbz や cbr を見るときの画像フォーマットは jpeg と png どっちがいいのか．その昔 16 階調グレースケール png 1 択というのをどこぞで読んだ気がするが，所有スキャナの出力は jpeg か pdf なので jpeg にしていた．
 
-さて，ホントのところは如何に.... mozjpeg で頑張ってみたので，調子に乗ってもうちょっと頑張ってみた．libpng-1.6.13 を !ImageMagick 経由で，以下のように変換を行った．
+さて，ホントのところは如何に.... mozjpeg で頑張ってみたので，調子に乗ってもうちょっと頑張ってみた．libpng-1.6.13 を ImageMagick 経由で，以下のように変換を行った．
 
     % convert -depth 4 -colorspace gray -format png -geometry 758x1024 hogehoge.jpg hogehoge.png
 
-||元画像 jpeg (1106 x 1600)||445,419byte||||
-||mozjpeg-2.1 (758 x 1024, 8bpp, grayscale, progressive)||129,478byte||4.71sec (djpeg 100回ループ)||
-||libpng-1.6.13 (708 x 1024, 4bpp, grayscale)||155,478byte||10.99sec (timepng 100回ループ)||
+|元画像 jpeg (1106 x 1600)|445,419byte| |
+|:--|:--|:--|
+|mozjpeg-2.1 (758 x 1024, 8bpp, grayscale, progressive)|129,478byte|4.71sec (djpeg 100回ループ)|
+|libpng-1.6.13 (708 x 1024, 4bpp, grayscale)|155,478byte|10.99sec (timepng 100回ループ)|
 
 ふむ，どうやら jpeg の方がいいらしい(timepng 使って良かったのだろうか)．
 
@@ -735,14 +742,15 @@ Windows マシンであれば，仮想プリンタ *Microsoft XPS Document Write
 .... ん? Mobipocket ってのもサポートしているっぽいんだけど，これって....
 
 ## 愛称一覧
-||愛称||製品名||
-||trilogy||kobo Touch||
-||pixie||kobo mini||
-||kraken||kobo glo||
-||dragon||kobo Aura HD||
-||phoenix||kobo Aura 6"||
-||dahlia||kobo Aura H2O||
-||alyssum||???||
+|愛称|製品名|
+|:--|:--|
+|trilogy|kobo Touch|
+|pixie|kobo mini|
+|kraken|kobo glo|
+|dragon|kobo Aura HD|
+|phoenix|kobo Aura 6"|
+|dahlia|kobo Aura H2O|
+|alyssum|kobo glo HD?|
 
 # おわりに
 本文書の最新版は https://github.com/yochy4671/kobohack-j/wiki/README_261 で公開されているので，近況についてはこちらを参照されたい．
