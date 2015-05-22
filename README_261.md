@@ -581,11 +581,11 @@ PC のハードディスク交換時に gparted を使っている．kobo の FA
 また，下手にあれこれコンパイルフラグを付けるとかえってサイズが大きくなってしまう傾向にあったので，何も付けないことにした．
 
 # 開発環境について
-開発ホストには Ubuntu 14.04 LTS を使用している(より正確には VirtualBox 上で Ubuntu を動作させている)．
+開発ホストには Ubuntu 14.04 LTS を使用している(より正確には VirtualBox 上で Ubuntu を動作させている)．最近母艦と戯れる機会が減ってきたので Acer C720P に crouton を入れてゴニョゴニョし始めた。
 
-開発ツールチェインには，https://github.com/kobolabs/Kobo-Reader の toolchain/gcc-linaro-arm-linux-gnueabihf-4.8-2013.04-20130417_linux.tar.bz2 を使用している．
+開発ツールチェインには，~~https://github.com/kobolabs/Kobo-Reader の toolchain/gcc-linaro-arm-linux-gnueabihf-4.8-2013.04-20130417_linux.tar.bz2 を使用している~~ gcc/clang 共に Ubuntu 標準のパッケージを使い始めた．
 
-clang + llvm 3.4.1 も併用している． ~~Ubuntu 14.04 にしてから具合が悪く，調査中．~~ コツがつかめてきた．さらに 3.5.0 も使い始めた．
+~~clang + llvm 3.4.1 も併用している． ~~Ubuntu 14.04 にしてから具合が悪く，調査中．~~ コツがつかめてきた．さらに 3.5.0 も使い始めた．~~
 
 Q8200 から E3-1225v2 にして Qt のコンフィグレーション、コンパイルが苦にならなくなった、快適。
 
@@ -598,8 +598,8 @@ Q8200 から E3-1225v2 にして Qt のコンフィグレーション、コン�
  * できるものから clang + llvm でコンパイルしてみる．
  * byte swap のコードを gcc の組み込み関数に置換する(`__builtin_bswap32()` とかね)．
  * unrar-5.21 release が出ているので試してみる．
- * sqlite-3.8.8.3 が出ていたので試してみる．
- * libpng-1.6.17rc1 が出ていたので試してみる．
+ * sqlite-3.8.10.1 が出ていたので試してみる．
+ * libpng-1.6.18rc3 が出ていたので試してみる．
  * busybox-1.23.1 で stable になったので試してみる．
  * dropbear-2015.67 が出ていたので試してみる．
 
